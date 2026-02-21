@@ -11,15 +11,7 @@ import CssBaseline from '@mui/material/CssBaseline';
 import { mockAnalysisData } from './data/mockData';
 import { theme } from './utils/theme';
 import { formatDate } from './utils/dateUtils';
-import {
-  Header,
-  RepositoryInput,
-  PullRequestsSection,
-  ContributorsSection,
-  IssuesSection,
-  CommitsSection,
-  BranchesSection,
-} from './components';
+import { Header, RepositoryInput, UserSection } from './components';
 
 function App() {
   const [data, setData] = useState(mockAnalysisData);
@@ -159,32 +151,28 @@ function App() {
         {/* Show analysis results only after analysis and when not changing repository */}
         {hasAnalyzed && !showRepositoryInput && !isAnalyzing && (
           <>
-            <ContributorsSection
-              contributors={data.contributors}
-              pullRequests={data.pull_requests}
-              issues={data.issues}
-            />
+            <Box sx={{ mb: 2 }}>
+              <Typography variant="h5" component="h2" gutterBottom>
+                {data.contributors.length} Contributor
+                {data.contributors.length !== 1 ? 's' : ''}
+              </Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                Expand a contributor to see their individual activity.
+              </Typography>
+            </Box>
 
-            <IssuesSection issues={data.issues} owner={owner} repo={repo} />
-
-            <PullRequestsSection
-              pullRequests={data.pull_requests}
-              issues={data.issues}
-              owner={owner}
-              repo={repo}
-            />
-
-            <CommitsSection
-              commits={data.commits || []}
-              owner={owner}
-              repo={repo}
-            />
-
-            <BranchesSection
-              branches={data.branches || []}
-              owner={owner}
-              repo={repo}
-            />
+            {data.contributors.map((contributor) => (
+              <UserSection
+                key={contributor.login}
+                contributor={contributor}
+                pullRequests={data.pull_requests}
+                issues={data.issues}
+                commits={data.commits || []}
+                branches={data.branches || []}
+                owner={owner}
+                repo={repo}
+              />
+            ))}
 
             {/* Footer */}
             <Box
