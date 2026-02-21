@@ -27,7 +27,7 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={onChangeRepository}
             sx={{ mr: 1 }}
           >
-            Change Repository
+            Switch Team
           </Button>
         )}
 

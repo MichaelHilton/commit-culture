@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   Typography,
   Container,
@@ -11,7 +11,50 @@ import CssBaseline from '@mui/material/CssBaseline';
 import { mockAnalysisData } from './data/mockData';
 import { theme } from './utils/theme';
 import { formatDate } from './utils/dateUtils';
-import { Header, RepositoryInput, UserSection } from './components';
+import { Header, TeamPicker, UserSection, ProjectFilterBar } from './components';
+import classConfigJson from '../../classConfig.json';
+
+// TypeScript interfaces for classConfig
+interface TeamEntry {
+  repo: string;
+  teamName: string;
+}
+
+interface ClassMember {
+  login: string;
+  name: string;
+  andrewId: string;
+}
+
+interface SubProject {
+  id: string;
+  label: string;
+  startDate: string;
+  endDate: string;
+}
+
+interface SimpleProject {
+  id: string;
+  label: string;
+  startDate: string;
+  endDate: string;
+}
+
+interface ProjectWithSubParts {
+  id: string;
+  label: string;
+  subProjects: SubProject[];
+}
+
+type Project = SimpleProject | ProjectWithSubParts;
+
+interface ClassConfig {
+  teams: TeamEntry[];
+  members: ClassMember[];
+  projects: Project[];
+}
+
+const config = classConfigJson as ClassConfig;
 
 function App() {
   const [data, setData] = useState(mockAnalysisData);
@@ -19,7 +62,8 @@ function App() {
   const [repo, setRepo] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [hasAnalyzed, setHasAnalyzed] = useState(false);
-  const [showRepositoryInput, setShowRepositoryInput] = useState(false);
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
+  const skipAutoFetch = useRef(false);
 
   // Initialize dates: default to last 14 days
   const getDefaultStartDate = () => {
@@ -35,8 +79,12 @@ function App() {
   const [startDate, setStartDate] = useState(getDefaultStartDate());
   const [endDate, setEndDate] = useState(getDefaultEndDate());
 
-  const fetchAnalysisData = async () => {
-    if (!owner || !repo || !startDate || !endDate) {
+  // Accept optional overrides to avoid stale state when called right after setState
+  const fetchAnalysisData = async (ownerOverride?: string, repoOverride?: string) => {
+    const effectiveOwner = ownerOverride ?? owner;
+    const effectiveRepo = repoOverride ?? repo;
+
+    if (!effectiveOwner || !effectiveRepo || !startDate || !endDate) {
       console.log('Owner, repo, and dates are required');
       return;
     }
@@ -44,7 +92,7 @@ function App() {
     setIsAnalyzing(true);
     try {
       console.log('Fetching analysis data from API...');
-      const repoName = `${owner}/${repo}`;
+      const repoName = `${effectiveOwner}/${effectiveRepo}`;
       const fromDate = new Date(startDate);
       const toDate = new Date(endDate);
       // Set to end of day for the end date
@@ -65,9 +113,7 @@ function App() {
       const analysisResult = await response.json();
       console.log('Received analysis data:', analysisResult);
 
-      // Update data with real analysis data
       setData(analysisResult);
-      console.log('Updated data with real analysis from backend');
       setHasAnalyzed(true);
     } catch (error) {
       console.error('Error fetching analysis data:', error);
@@ -76,16 +122,23 @@ function App() {
     }
   };
 
-  const handleAnalyze = () => {
-    console.log('Starting analysis...');
-    setShowRepositoryInput(false);
-    setHasAnalyzed(true);
-    fetchAnalysisData();
+  const handleTeamSelect = (fullRepo: string) => {
+    const slashIndex = fullRepo.indexOf('/');
+    const teamOwner = fullRepo.slice(0, slashIndex);
+    const teamRepo = fullRepo.slice(slashIndex + 1);
+    setOwner(teamOwner);
+    setRepo(teamRepo);
+    fetchAnalysisData(teamOwner, teamRepo);
   };
 
   // Only automatically re-fetch when dates change (after initial analysis)
+  // Skip if the date change came from the project filter bar
   useEffect(() => {
-    if (hasAnalyzed && owner && repo && !showRepositoryInput) {
+    if (skipAutoFetch.current) {
+      skipAutoFetch.current = false;
+      return;
+    }
+    if (hasAnalyzed && owner && repo) {
       fetchAnalysisData();
     }
   }, [startDate, endDate]);
@@ -95,9 +148,21 @@ function App() {
     fetchAnalysisData();
   };
 
-  const handleChangeRepository = () => {
-    console.log('Changing repository...');
-    setShowRepositoryInput(true);
+  const handleSwitchTeam = () => {
+    setHasAnalyzed(false);
+    setOwner('');
+    setRepo('');
+  };
+
+  const handleProjectSelect = (id: string, start: string, end: string) => {
+    skipAutoFetch.current = true;
+    setSelectedProjectId(id);
+    setStartDate(start);
+    setEndDate(end);
+  };
+
+  const handleProjectClear = () => {
+    setSelectedProjectId(null);
   };
 
   return (
@@ -107,24 +172,13 @@ function App() {
       <Header
         hasAnalyzed={hasAnalyzed}
         onRefresh={handleRefresh}
-        onChangeRepository={handleChangeRepository}
+        onChangeRepository={handleSwitchTeam}
       />
 
       <Container maxWidth="xl" sx={{ mt: 3, mb: 4 }}>
-        {/* Repository Input Form - Show when no analysis has been done OR when user wants to change repo */}
-        {(!hasAnalyzed || showRepositoryInput) && (
-          <RepositoryInput
-            owner={owner}
-            repo={repo}
-            startDate={startDate}
-            endDate={endDate}
-            isAnalyzing={isAnalyzing}
-            onOwnerChange={setOwner}
-            onRepoChange={setRepo}
-            onStartDateChange={setStartDate}
-            onEndDateChange={setEndDate}
-            onAnalyze={handleAnalyze}
-          />
+        {/* Team picker - shown until a team is selected and analysis starts */}
+        {!hasAnalyzed && !isAnalyzing && (
+          <TeamPicker teams={config.teams} onSelect={handleTeamSelect} />
         )}
 
         {/* Loading indicator */}
@@ -148,49 +202,72 @@ function App() {
           </Paper>
         )}
 
-        {/* Show analysis results only after analysis and when not changing repository */}
-        {hasAnalyzed && !showRepositoryInput && !isAnalyzing && (
+        {/* Analysis results */}
+        {hasAnalyzed && !isAnalyzing && (
           <>
-            <Box sx={{ mb: 2 }}>
-              <Typography variant="h5" component="h2" gutterBottom>
-                {data.contributors.length} Contributor
-                {data.contributors.length !== 1 ? 's' : ''}
-              </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                Expand a contributor to see their individual activity.
-              </Typography>
-            </Box>
+            {/* Project filter bar */}
+            <ProjectFilterBar
+              projects={config.projects}
+              selectedId={selectedProjectId}
+              onSelect={handleProjectSelect}
+              onClear={handleProjectClear}
+            />
 
-            {data.contributors.map((contributor) => (
-              <UserSection
-                key={contributor.login}
-                contributor={contributor}
-                pullRequests={data.pull_requests}
-                issues={data.issues}
-                commits={data.commits || []}
-                branches={data.branches || []}
-                owner={owner}
-                repo={repo}
-              />
-            ))}
+            {(() => {
+              const repoKey = `${owner}/${repo}`;
+              const teamEntry = config.teams.find((t) => t.repo === repoKey);
+              const teamName = teamEntry?.teamName;
+              return (
+                <>
+                  <Box sx={{ mb: 2 }}>
+                    {teamName && (
+                      <Typography variant="h5" component="h2" sx={{ fontWeight: 600, mb: 0.5 }}>
+                        {teamName}
+                      </Typography>
+                    )}
+                    <Typography variant="h6" component="h3" gutterBottom>
+                      {data.contributors.length} Contributor
+                      {data.contributors.length !== 1 ? 's' : ''}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                      Expand a contributor to see their individual activity.
+                    </Typography>
+                  </Box>
 
-            {/* Footer */}
-            <Box
-              sx={{
-                mt: 4,
-                p: 3,
-                bgcolor: 'background.paper',
-                borderRadius: 1,
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}
-            >
-              <Typography variant="body2" color="text.secondary">
-                Analysis window: {formatDate(data.window.from)} -{' '}
-                {formatDate(data.window.to)}
-              </Typography>
-            </Box>
+                  {data.contributors.map((contributor) => (
+                    <UserSection
+                      key={contributor.login}
+                      contributor={contributor}
+                      pullRequests={data.pull_requests}
+                      issues={data.issues}
+                      commits={data.commits || []}
+                      branches={data.branches || []}
+                      owner={owner}
+                      repo={repo}
+                      members={config.members}
+                    />
+                  ))}
+
+                  {/* Footer */}
+                  <Box
+                    sx={{
+                      mt: 4,
+                      p: 3,
+                      bgcolor: 'background.paper',
+                      borderRadius: 1,
+                      display: 'flex',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <Typography variant="body2" color="text.secondary">
+                      Analysis window: {formatDate(data.window.from)} -{' '}
+                      {formatDate(data.window.to)}
+                    </Typography>
+                  </Box>
+                </>
+              );
+            })()}
           </>
         )}
       </Container>

@@ -47,6 +47,82 @@ A web application that analyzes GitHub repositories to assess team collaboration
 2. **View the analysis**: Browse through pull requests, issues, and contributor metrics
 3. **Change repositories**: Use the "Change Repository" button in the header to analyze different repos
 
+## Class Configuration (`classConfig.json`)
+
+The `classConfig.json` file at the project root configures grading-specific metadata: team names, student identities, and project date ranges. Edit it directly — no code changes needed.
+
+### Structure
+
+```json
+{
+  "teams": [
+    { "repo": "owner/repo-name", "teamName": "Team Name" }
+  ],
+  "members": [
+    {
+      "login": "github-login",
+      "name": "Full Name",
+      "andrewId": "andrewid"
+    }
+  ],
+  "projects": [
+    { "id": "P1", "label": "Project 1", "startDate": "YYYY-MM-DD", "endDate": "YYYY-MM-DD" },
+    {
+      "id": "P2",
+      "label": "Project 2",
+      "subProjects": [
+        { "id": "P2A", "label": "P2A", "startDate": "YYYY-MM-DD", "endDate": "YYYY-MM-DD" },
+        { "id": "P2B", "label": "P2B", "startDate": "YYYY-MM-DD", "endDate": "YYYY-MM-DD" },
+        { "id": "P2C", "label": "P2C", "startDate": "YYYY-MM-DD", "endDate": "YYYY-MM-DD" }
+      ]
+    }
+  ]
+}
+```
+
+### Fields
+
+**`teams`** — Maps a repository to a display name shown above the contributor list.
+- `repo`: the full `owner/repo` identifier (must match what you type in the analyzer)
+- `teamName`: display label shown in the UI
+
+**`members`** — Student roster. Each entry is matched by GitHub login and displayed alongside their activity.
+- `login`: GitHub username (case-sensitive)
+- `name`: full name shown in the UI
+- `andrewId`: Andrew ID shown in parentheses next to the name
+
+**`projects`** — Date-range presets shown as filter buttons above the contributor list. Clicking a button sets the start/end date fields; click **Analyze** to fetch data for that range.
+- Simple project: provide `startDate` and `endDate` directly.
+- Project with sub-parts: provide a `subProjects` array instead. The parent button spans from the first sub-part's `startDate` to the last sub-part's `endDate`.
+- All dates use `YYYY-MM-DD` format.
+
+### Example
+
+```json
+{
+  "teams": [
+    { "repo": "cmu-cs/team-rocket", "teamName": "Team Rocket" }
+  ],
+  "members": [
+    { "login": "jdoe42", "name": "Jane Doe", "andrewId": "jdoe" },
+    { "login": "bsmith99", "name": "Bob Smith", "andrewId": "bsmith" }
+  ],
+  "projects": [
+    { "id": "P1", "label": "Project 1", "startDate": "2025-01-13", "endDate": "2025-02-07" },
+    {
+      "id": "P2",
+      "label": "Project 2",
+      "subProjects": [
+        { "id": "P2A", "label": "P2A", "startDate": "2025-02-10", "endDate": "2025-02-28" },
+        { "id": "P2B", "label": "P2B", "startDate": "2025-03-03", "endDate": "2025-03-21" },
+        { "id": "P2C", "label": "P2C", "startDate": "2025-03-24", "endDate": "2025-04-11" }
+      ]
+    },
+    { "id": "P3", "label": "Project 3", "startDate": "2025-04-14", "endDate": "2025-04-30" }
+  ]
+}
+```
+
 ## GitHub Token Setup
 
 For private repositories and higher rate limits, create a Personal Access Token:

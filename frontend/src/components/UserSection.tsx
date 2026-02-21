@@ -17,6 +17,12 @@ import { PullRequestsSection } from './PullRequestsSection';
 import { IssuesSection } from './IssuesSection';
 import { BranchesSection } from './BranchesSection';
 
+interface ClassMember {
+  login: string;
+  name: string;
+  andrewId: string;
+}
+
 interface UserSectionProps {
   contributor: Contributor;
   pullRequests: PullRequest[];
@@ -25,6 +31,7 @@ interface UserSectionProps {
   branches: Branch[];
   owner: string;
   repo: string;
+  members: ClassMember[];
 }
 
 const SubSection: React.FC<{
@@ -51,8 +58,10 @@ export const UserSection: React.FC<UserSectionProps> = ({
   branches,
   owner,
   repo,
+  members,
 }) => {
   const { login } = contributor;
+  const member = members.find((m) => m.login === login) ?? null;
 
   // Filter each category for this user
   const userCommits = commits.filter((c) => c.committer === login);
@@ -103,6 +112,18 @@ export const UserSection: React.FC<UserSectionProps> = ({
         >
           {login}
         </Link>
+
+        {/* Name and Andrew ID from class config */}
+        {member !== null && (
+          <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+            <Typography variant="body2" sx={{ fontWeight: 500 }}>
+              {member.name}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              ({member.andrewId})
+            </Typography>
+          </Box>
+        )}
 
         {/* Summary chips */}
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', ml: 1 }}>
