@@ -65,14 +65,34 @@ The `classConfig.json` file at the project root configures grading-specific meta
     }
   ],
   "projects": [
-    { "id": "P1", "label": "Project 1", "startDate": "YYYY-MM-DD", "endDate": "YYYY-MM-DD" },
+    {
+      "id": "P1",
+      "label": "Project 1",
+      "startDate": "YYYY-MM-DD",
+      "endDate": "YYYY-MM-DD"
+    },
     {
       "id": "P2",
       "label": "Project 2",
       "subProjects": [
-        { "id": "P2A", "label": "P2A", "startDate": "YYYY-MM-DD", "endDate": "YYYY-MM-DD" },
-        { "id": "P2B", "label": "P2B", "startDate": "YYYY-MM-DD", "endDate": "YYYY-MM-DD" },
-        { "id": "P2C", "label": "P2C", "startDate": "YYYY-MM-DD", "endDate": "YYYY-MM-DD" }
+        {
+          "id": "P2A",
+          "label": "P2A",
+          "startDate": "YYYY-MM-DD",
+          "endDate": "YYYY-MM-DD"
+        },
+        {
+          "id": "P2B",
+          "label": "P2B",
+          "startDate": "YYYY-MM-DD",
+          "endDate": "YYYY-MM-DD"
+        },
+        {
+          "id": "P2C",
+          "label": "P2C",
+          "startDate": "YYYY-MM-DD",
+          "endDate": "YYYY-MM-DD"
+        }
       ]
     }
   ]
@@ -86,11 +106,13 @@ The `classConfig.json` file at the project root configures grading-specific meta
 **`repoFilter`** — A substring used to filter which repos are shown as team buttons (e.g., `"nodebb-spring-26"` matches all repos whose name contains that string). Use an empty string (`""`) to show all repos in the org.
 
 **`members`** — Student roster. Each entry is matched by GitHub login and displayed alongside their activity.
+
 - `login`: GitHub username (case-sensitive)
 - `name`: full name shown in the UI
 - `andrewId`: Andrew ID shown in parentheses next to the name
 
 **`projects`** — Date-range presets shown as filter buttons above the contributor list. Clicking a button sets the start/end date fields; click **Analyze** to fetch data for that range.
+
 - Simple project: provide `startDate` and `endDate` directly.
 - Project with sub-parts: provide a `subProjects` array instead. The parent button spans from the first sub-part's `startDate` to the last sub-part's `endDate`.
 - All dates use `YYYY-MM-DD` format.
@@ -106,17 +128,42 @@ The `classConfig.json` file at the project root configures grading-specific meta
     { "login": "bsmith99", "name": "Bob Smith", "andrewId": "bsmith" }
   ],
   "projects": [
-    { "id": "P1", "label": "Project 1", "startDate": "2025-01-13", "endDate": "2025-02-07" },
+    {
+      "id": "P1",
+      "label": "Project 1",
+      "startDate": "2025-01-13",
+      "endDate": "2025-02-07"
+    },
     {
       "id": "P2",
       "label": "Project 2",
       "subProjects": [
-        { "id": "P2A", "label": "P2A", "startDate": "2025-02-10", "endDate": "2025-02-28" },
-        { "id": "P2B", "label": "P2B", "startDate": "2025-03-03", "endDate": "2025-03-21" },
-        { "id": "P2C", "label": "P2C", "startDate": "2025-03-24", "endDate": "2025-04-11" }
+        {
+          "id": "P2A",
+          "label": "P2A",
+          "startDate": "2025-02-10",
+          "endDate": "2025-02-28"
+        },
+        {
+          "id": "P2B",
+          "label": "P2B",
+          "startDate": "2025-03-03",
+          "endDate": "2025-03-21"
+        },
+        {
+          "id": "P2C",
+          "label": "P2C",
+          "startDate": "2025-03-24",
+          "endDate": "2025-04-11"
+        }
       ]
     },
-    { "id": "P3", "label": "Project 3", "startDate": "2025-04-14", "endDate": "2025-04-30" }
+    {
+      "id": "P3",
+      "label": "Project 3",
+      "startDate": "2025-04-14",
+      "endDate": "2025-04-30"
+    }
   ]
 }
 ```

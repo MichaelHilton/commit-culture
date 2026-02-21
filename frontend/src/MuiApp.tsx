@@ -11,7 +11,12 @@ import CssBaseline from '@mui/material/CssBaseline';
 import { mockAnalysisData } from './data/mockData';
 import { theme } from './utils/theme';
 import { formatDate } from './utils/dateUtils';
-import { Header, TeamPicker, UserSection, ProjectFilterBar } from './components';
+import {
+  Header,
+  TeamPicker,
+  UserSection,
+  ProjectFilterBar,
+} from './components';
 import classConfigJson from '../../classConfig.json';
 
 // TypeScript interfaces for classConfig
@@ -63,7 +68,9 @@ function App() {
   const [repo, setRepo] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [hasAnalyzed, setHasAnalyzed] = useState(false);
-  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
+    null
+  );
   const skipAutoFetch = useRef(false);
 
   const [teams, setTeams] = useState<TeamEntry[]>([]);
@@ -106,7 +113,10 @@ function App() {
   const [endDate, setEndDate] = useState(getDefaultEndDate());
 
   // Accept optional overrides to avoid stale state when called right after setState
-  const fetchAnalysisData = async (ownerOverride?: string, repoOverride?: string) => {
+  const fetchAnalysisData = async (
+    ownerOverride?: string,
+    repoOverride?: string
+  ) => {
     const effectiveOwner = ownerOverride ?? owner;
     const effectiveRepo = repoOverride ?? repo;
 
@@ -203,8 +213,9 @@ function App() {
 
       <Container maxWidth="xl" sx={{ mt: 3, mb: 4 }}>
         {/* Team picker - shown until a team is selected and analysis starts */}
-        {!hasAnalyzed && !isAnalyzing && (
-          isLoadingTeams ? (
+        {!hasAnalyzed &&
+          !isAnalyzing &&
+          (isLoadingTeams ? (
             <Paper
               sx={{
                 p: 4,
@@ -228,8 +239,7 @@ function App() {
             </Paper>
           ) : (
             <TeamPicker teams={teams} onSelect={handleTeamSelect} />
-          )
-        )}
+          ))}
 
         {/* Loading indicator */}
         {isAnalyzing && (
@@ -271,7 +281,11 @@ function App() {
                 <>
                   <Box sx={{ mb: 2 }}>
                     {teamName && (
-                      <Typography variant="h5" component="h2" sx={{ fontWeight: 600, mb: 0.5 }}>
+                      <Typography
+                        variant="h5"
+                        component="h2"
+                        sx={{ fontWeight: 600, mb: 0.5 }}
+                      >
                         {teamName}
                       </Typography>
                     )}
@@ -279,7 +293,11 @@ function App() {
                       {data.contributors.length} Contributor
                       {data.contributors.length !== 1 ? 's' : ''}
                     </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                    <Typography
+                      variant="body2"
+                      color="text.secondary"
+                      sx={{ mb: 2 }}
+                    >
                       Expand a contributor to see their individual activity.
                     </Typography>
                   </Box>

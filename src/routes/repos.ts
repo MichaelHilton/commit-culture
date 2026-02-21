@@ -12,7 +12,10 @@ export const reposRoutes: FastifyPluginAsync = async (fastify) => {
 
       return repos;
     } catch (error) {
-      if (error instanceof Error && error.message.includes('Missing required')) {
+      if (
+        error instanceof Error &&
+        error.message.includes('Missing required')
+      ) {
         return reply.status(400).send({ error: error.message });
       }
 
