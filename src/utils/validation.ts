@@ -54,3 +54,28 @@ export function validateAnalyzeQuery(query: any): AnalyzeQueryParams {
     to: toDate,
   };
 }
+
+export interface ReposQueryParams {
+  org: string;
+  filter: string;
+}
+
+/**
+ * Validate and parse the repos endpoint query parameters
+ */
+export function validateReposQuery(query: any): ReposQueryParams {
+  const { org, filter } = query;
+
+  if (!org || typeof org !== 'string' || !org.trim()) {
+    throw new Error('Missing required parameter: org');
+  }
+
+  if (filter === undefined || filter === null || typeof filter !== 'string') {
+    throw new Error('Missing required parameter: filter');
+  }
+
+  return {
+    org: org.trim(),
+    filter,
+  };
+}

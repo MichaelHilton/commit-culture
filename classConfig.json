@@ -1,10 +1,6 @@
 {
-  "teams": [
-    {
-      "repo": "cmu-313/nodebb-spring-26-clean-code",
-      "teamName": "nodebb-spring-26-clean-code"
-    }
-  ],
+  "org": "cmu-313",
+  "repoFilter": "nodebb-spring-26",
   "members": [
     { "login": "github-login", "name": "Full Name", "andrewId": "andrewid" }
   ],

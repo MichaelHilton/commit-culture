@@ -4,6 +4,7 @@ import Fastify from 'fastify';
 import dotenv from 'dotenv';
 import { healthRoutes } from './routes/health.js';
 import { analyzeRoutes } from './routes/analyze.js';
+import { reposRoutes } from './routes/repos.js';
 
 // Load environment variables
 dotenv.config();
@@ -42,6 +43,7 @@ await server.register(import('@fastify/cors'), {
 // Register routes
 await server.register(healthRoutes);
 await server.register(analyzeRoutes);
+await server.register(reposRoutes);
 
 // Start server
 const start = async (): Promise<void> => {

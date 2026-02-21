@@ -55,9 +55,8 @@ The `classConfig.json` file at the project root configures grading-specific meta
 
 ```json
 {
-  "teams": [
-    { "repo": "owner/repo-name", "teamName": "Team Name" }
-  ],
+  "org": "cmu-313",
+  "repoFilter": "nodebb-spring-26",
   "members": [
     {
       "login": "github-login",
@@ -82,9 +81,9 @@ The `classConfig.json` file at the project root configures grading-specific meta
 
 ### Fields
 
-**`teams`** — Maps a repository to a display name shown above the contributor list.
-- `repo`: the full `owner/repo` identifier (must match what you type in the analyzer)
-- `teamName`: display label shown in the UI
+**`org`** — The GitHub organization slug (e.g., `"cmu-313"`). The app queries all repositories in this org at startup.
+
+**`repoFilter`** — A substring used to filter which repos are shown as team buttons (e.g., `"nodebb-spring-26"` matches all repos whose name contains that string). Use an empty string (`""`) to show all repos in the org.
 
 **`members`** — Student roster. Each entry is matched by GitHub login and displayed alongside their activity.
 - `login`: GitHub username (case-sensitive)
@@ -100,9 +99,8 @@ The `classConfig.json` file at the project root configures grading-specific meta
 
 ```json
 {
-  "teams": [
-    { "repo": "cmu-cs/team-rocket", "teamName": "Team Rocket" }
-  ],
+  "org": "cmu-cs",
+  "repoFilter": "team-",
   "members": [
     { "login": "jdoe42", "name": "Jane Doe", "andrewId": "jdoe" },
     { "login": "bsmith99", "name": "Bob Smith", "andrewId": "bsmith" }

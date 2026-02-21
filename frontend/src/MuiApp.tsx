@@ -49,7 +49,8 @@ interface ProjectWithSubParts {
 type Project = SimpleProject | ProjectWithSubParts;
 
 interface ClassConfig {
-  teams: TeamEntry[];
+  org: string;
+  repoFilter: string;
   members: ClassMember[];
   projects: Project[];
 }
@@ -64,6 +65,31 @@ function App() {
   const [hasAnalyzed, setHasAnalyzed] = useState(false);
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const skipAutoFetch = useRef(false);
+
+  const [teams, setTeams] = useState<TeamEntry[]>([]);
+  const [isLoadingTeams, setIsLoadingTeams] = useState(false);
+  const [teamsError, setTeamsError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setIsLoadingTeams(true);
+    setTeamsError(null);
+    fetch(
+      `http://localhost:8000/repos?org=${encodeURIComponent(config.org)}&filter=${encodeURIComponent(config.repoFilter)}`
+    )
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error(`Failed to load teams: ${res.statusText}`);
+        }
+        return res.json() as Promise<TeamEntry[]>;
+      })
+      .then((data) => setTeams(data))
+      .catch((err: unknown) =>
+        setTeamsError(
+          err instanceof Error ? err.message : 'Failed to load teams'
+        )
+      )
+      .finally(() => setIsLoadingTeams(false));
+  }, []);
 
   // Initialize dates: default to last 14 days
   const getDefaultStartDate = () => {
@@ -178,7 +204,31 @@ function App() {
       <Container maxWidth="xl" sx={{ mt: 3, mb: 4 }}>
         {/* Team picker - shown until a team is selected and analysis starts */}
         {!hasAnalyzed && !isAnalyzing && (
-          <TeamPicker teams={config.teams} onSelect={handleTeamSelect} />
+          isLoadingTeams ? (
+            <Paper
+              sx={{
+                p: 4,
+                mb: 4,
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                gap: 2,
+              }}
+            >
+              <CircularProgress />
+              <Typography variant="body2" color="text.secondary">
+                Loading teams...
+              </Typography>
+            </Paper>
+          ) : teamsError ? (
+            <Paper sx={{ p: 4, mb: 4 }}>
+              <Typography color="error" variant="body1">
+                {teamsError}
+              </Typography>
+            </Paper>
+          ) : (
+            <TeamPicker teams={teams} onSelect={handleTeamSelect} />
+          )
         )}
 
         {/* Loading indicator */}
@@ -215,7 +265,7 @@ function App() {
 
             {(() => {
               const repoKey = `${owner}/${repo}`;
-              const teamEntry = config.teams.find((t) => t.repo === repoKey);
+              const teamEntry = teams.find((t) => t.repo === repoKey);
               const teamName = teamEntry?.teamName;
               return (
                 <>

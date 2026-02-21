@@ -615,4 +615,43 @@ export class GitHubService {
     );
     return { branches, commitCounts };
   }
+
+  /**
+   * List all repositories in a GitHub organization whose name contains
+   * the given filter substring. Results are sorted alphabetically.
+   */
+  async listOrgRepos(
+    org: string,
+    filter: string
+  ): Promise<{ repo: string; teamName: string }[]> {
+    console.log(`🔍 Listing repos for org "${org}" with filter "${filter}"...`);
+
+    const results: { repo: string; teamName: string }[] = [];
+    let page = 1;
+    const perPage = 100;
+    let hasMore = true;
+
+    while (hasMore) {
+      const { data } = await this.octokit.repos.listForOrg({
+        org,
+        per_page: perPage,
+        page,
+        type: 'all',
+      });
+
+      for (const r of data) {
+        if (r.name.includes(filter)) {
+          results.push({ repo: `${org}/${r.name}`, teamName: r.name });
+        }
+      }
+
+      hasMore = data.length === perPage;
+      page++;
+    }
+
+    results.sort((a, b) => a.teamName.localeCompare(b.teamName));
+
+    console.log(`🎉 Found ${results.length} repos matching filter`);
+    return results;
+  }
 }
