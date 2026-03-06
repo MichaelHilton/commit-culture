@@ -8,8 +8,8 @@
     {
       "id": "P1",
       "label": "Project 1",
-      "startDate": "2025-01-01",
-      "endDate": "2025-02-01"
+      "startDate": "2026-01-12",
+      "endDate": "2026-01-23"
     },
     {
       "id": "P2",
@@ -18,34 +18,46 @@
         {
           "id": "P2A",
           "label": "P2A",
-          "startDate": "2025-02-01",
-          "endDate": "2025-03-01"
+          "startDate": "2026-01-23",
+          "endDate": "2026-01-30"
         },
         {
           "id": "P2B",
           "label": "P2B",
-          "startDate": "2025-03-01",
-          "endDate": "2025-04-01"
+          "startDate": "2026-01-31",
+          "endDate": "2026-02-10"
         },
         {
           "id": "P2C",
           "label": "P2C",
-          "startDate": "2025-04-01",
-          "endDate": "2025-05-01"
+          "startDate": "2026-02-11",
+          "endDate": "2026-02-26"
         }
       ]
     },
     {
       "id": "P3",
       "label": "Project 3",
-      "startDate": "2025-05-01",
-      "endDate": "2025-06-01"
+      "subProjects": [
+        {
+          "id": "P3A",
+          "label": "P3A",
+          "startDate": "2026-03-01",
+          "endDate": "2026-03-12"
+        },
+        {
+          "id": "P3B",
+          "label": "P3B",
+          "startDate": "2026-03-13",
+          "endDate": "2026-03-19"
+        }
+      ]
     },
     {
       "id": "P4",
       "label": "Project 4",
-      "startDate": "2025-06-01",
-      "endDate": "2025-07-01"
+      "startDate": "2026-04-01",
+      "endDate": "2026-05-01"
     },
     {
       "id": "P5",

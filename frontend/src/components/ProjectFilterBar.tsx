@@ -53,6 +53,9 @@ export const ProjectFilterBar: React.FC<ProjectFilterBarProps> = ({
         <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>
           Filter by project:
         </Typography>
+        <Typography variant="caption" color="text.secondary" sx={{ whiteSpace: 'nowrap' }}>
+          Filtered locally (no GitHub refetch)
+        </Typography>
 
         <ToggleButtonGroup
           value={selectedId}

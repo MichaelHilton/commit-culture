@@ -67,6 +67,20 @@ export const UserSection: React.FC<UserSectionProps> = ({
   const userCommits = commits.filter((c) => c.committer === login);
   const prsAuthored = pullRequests.filter((pr) => pr.author === login);
   const prsReviewed = pullRequests.filter((pr) => pr.reviewers.includes(login));
+  const authoredOrReviewedPrNumbers = new Set<number>([
+    ...prsAuthored.map((pr) => pr.number),
+    ...prsReviewed.map((pr) => pr.number),
+  ]);
+  const committedPrNumbers = new Set<number>(
+    userCommits
+      .map((commit) => commit.pr)
+      .filter((prNumber): prNumber is number => prNumber !== undefined)
+  );
+  const prsCommittedTo = pullRequests.filter(
+    (pr) =>
+      committedPrNumbers.has(pr.number) &&
+      !authoredOrReviewedPrNumbers.has(pr.number)
+  );
   const issuesCreated = issues.filter((i) => i.author === login);
   const issuesAssigned = issues.filter((i) => i.assignees.includes(login));
   const userBranches = branches.filter((b) => b.contributors.includes(login));
@@ -147,6 +161,14 @@ export const UserSection: React.FC<UserSectionProps> = ({
               variant="outlined"
             />
           )}
+          {prsCommittedTo.length > 0 && (
+            <Chip
+              label={`${prsCommittedTo.length} PRs committed to`}
+              size="small"
+              color="secondary"
+              variant="outlined"
+            />
+          )}
           <Chip
             label={`${issuesCreated.length} issues created`}
             size="small"
@@ -206,6 +228,22 @@ export const UserSection: React.FC<UserSectionProps> = ({
         <SubSection title="Pull Requests Reviewed" count={prsReviewed.length}>
           <PullRequestsSection
             pullRequests={prsReviewed}
+            issues={issues}
+            owner={owner}
+            repo={repo}
+            embedded
+          />
+        </SubSection>
+
+        <Divider sx={{ my: 2 }} />
+
+        {/* PRs Committed To */}
+        <SubSection
+          title="Pull Requests Committed To"
+          count={prsCommittedTo.length}
+        >
+          <PullRequestsSection
+            pullRequests={prsCommittedTo}
             issues={issues}
             owner={owner}
             repo={repo}
